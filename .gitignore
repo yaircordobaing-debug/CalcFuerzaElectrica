@@ -1,0 +1,32 @@
+# CalcFuerza Eléctrica — .gitignore
+
+# ── OS Files ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Environment & Secrets ──────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Dependencies ───────────────────────────────────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Build Output ───────────────────────────────────────────────────────────────
+dist/
+build/
+.vite/
+
+# ── IDE / Editor ───────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── Logs ───────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*

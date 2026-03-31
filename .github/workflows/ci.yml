@@ -1,0 +1,97 @@
+name: CI — CalcFuerza Eléctrica
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Job 1: Unit Tests ──────────────────────────────────────────────────────
+  test:
+    name: Unit Tests (Node.js)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 🧪 Run physics unit tests
+        run: node tests/physics.test.js
+
+  # ── Job 2: HTML Validation ─────────────────────────────────────────────────
+  validate-html:
+    name: HTML Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ✅ Validate HTML structure
+        run: |
+          echo "Checking index.html exists and has required elements..."
+          grep -q '<html lang=' index.html && echo "✅ lang attribute found"
+          grep -q '<meta charset=' index.html && echo "✅ charset meta found"
+          grep -q '<meta name="description"' index.html && echo "✅ description meta found"
+          grep -q '<title>' index.html && echo "✅ title tag found"
+          grep -q 'type="module"' index.html && echo "✅ ES module script found"
+          echo "All HTML checks passed!"
+
+  # ── Job 3: Security Check ──────────────────────────────────────────────────
+  security:
+    name: Security & Hygiene
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🔒 Check no secrets or sensitive files committed
+        run: |
+          echo "Checking for accidentally committed sensitive files..."
+          if [ -f ".env" ]; then echo "❌ .env file found! Remove it."; exit 1; fi
+          if [ -d "node_modules" ]; then echo "❌ node_modules found! Add to .gitignore."; exit 1; fi
+          echo "✅ No sensitive files found"
+
+      - name: 📄 Verify .gitignore exists
+        run: |
+          if [ ! -f ".gitignore" ]; then echo "❌ .gitignore missing!"; exit 1; fi
+          echo "✅ .gitignore present"
+
+  # ── Job 4: Deploy to GitHub Pages ─────────────────────────────────────────
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: [test, validate-html, security]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: 📦 Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

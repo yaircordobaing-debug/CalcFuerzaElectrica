@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>CalcFuerza Eléctrica — Calculadora Ley de Coulomb</title>
+  <meta name="description" content="Calculadora interactiva de la Ley de Coulomb. Calcula la fuerza eléctrica entre dos cargas puntuales con visualización animada, historial y ejemplos preset." />
+  <meta name="author" content="CalcFuerza Eléctrica" />
+  <meta name="keywords" content="coulomb, fuerza eléctrica, calculadora, electrostática, física, ley de coulomb" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="CalcFuerza Eléctrica" />
+  <meta property="og:description" content="Calculadora interactiva de la Ley de Coulomb con visualización animada y ejemplos reales." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+  <!-- Animated background particles -->
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">CalcFuerza <em>Eléctrica</em></span>
+        </div>
+        <div class="header-actions">
+          <a class="header-link" href="https://github.com/YaircG" target="_blank" rel="noopener" aria-label="Ver en GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.67.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+            GitHub
+          </a>
+          <button id="theme-toggle" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema">☀️</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ── Hero ── -->
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="hero-title">
+          Ley de Coulomb
+          <span class="formula-badge" aria-label="Fórmula de Coulomb">F = k · |q₁·q₂| / r²</span>
+        </h1>
+        <p class="hero-subtitle">
+          Calcula la fuerza electrostática entre dos cargas puntuales con visualización animada en tiempo real.
+        </p>
+      </section>
+
+      <!-- ── Main Grid ── -->
+      <div class="app-grid">
+
+        <!-- ── Calculator Card ── -->
+        <section class="calculator-card glass-card" aria-label="Calculadora de fuerza eléctrica">
+
+          <!-- Presets -->
+          <div class="section-label">Ejemplos Preset</div>
+          <div id="presets" class="presets-row" role="group" aria-label="Ejemplos predefinidos"></div>
+
+          <!-- Inputs -->
+          <form id="calc-form" class="inputs-grid" novalidate onsubmit="return false;">
+
+            <!-- q1 -->
+            <div class="input-group" id="group-q1">
+              <label class="input-label" for="q1">
+                Carga q₁
+                <span class="input-hint">Primera carga puntual</span>
+              </label>
+              <div class="input-row">
+                <input
+                  type="number" id="q1" name="q1"
+                  step="any" placeholder="ej: 1.6e-19"
+                  aria-describedby="q1-hint"
+                  autocomplete="off"
+                />
+                <select id="q1-unit" aria-label="Unidad de q1" class="unit-select">
+                  <option value="C">C</option>
+                  <option value="mC">mC</option>
+                  <option value="μC" selected>μC</option>
+                  <option value="nC">nC</option>
+                  <option value="pC">pC</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- q2 -->
+            <div class="input-group" id="group-q2">
+              <label class="input-label" for="q2">
+                Carga q₂
+                <span class="input-hint">Segunda carga puntual</span>
+              </label>
+              <div class="input-row">
+                <input
+                  type="number" id="q2" name="q2"
+                  step="any" placeholder="ej: -1.6e-19"
+                  aria-describedby="q2-hint"
+                  autocomplete="off"
+                />
+                <select id="q2-unit" aria-label="Unidad de q2" class="unit-select">
+                  <option value="C">C</option>
+                  <option value="mC">mC</option>
+                  <option value="μC" selected>μC</option>
+                  <option value="nC">nC</option>
+                  <option value="pC">pC</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Distance -->
+            <div class="input-group" id="group-r">
+              <label class="input-label" for="r">
+                Distancia r
+                <span class="input-hint">Separación entre cargas (metros)</span>
+              </label>
+              <div class="input-row">
+                <input
+                  type="number" id="r" name="r"
+                  step="any" min="0.000001" placeholder="ej: 0.1"
+                  aria-describedby="r-hint"
+                  autocomplete="off"
+                />
+                <span class="unit-badge">m</span>
+              </div>
+            </div>
+
+            <!-- Direction -->
+            <div class="input-group">
+              <label class="input-label" for="direccion">
+                Fuerza sobre
+                <span class="input-hint">¿Qué carga recibe la fuerza?</span>
+              </label>
+              <select id="direccion" class="select-full" aria-label="Carga que recibe la fuerza">
+                <option value="q1">Carga q₁ (recibe fuerza de q₂)</option>
+                <option value="q2">Carga q₂ (recibe fuerza de q₁)</option>
+              </select>
+            </div>
+
+          </form>
+
+          <!-- Calculate Button -->
+          <button
+            id="btn-calcular"
+            class="btn-primary"
+            onclick="calculate()"
+            aria-label="Calcular fuerza eléctrica"
+          >
+            <span class="btn-icon">⚡</span>
+            Calcular Fuerza
+          </button>
+
+          <!-- Result Panel -->
+          <div id="resultado" class="result-panel" aria-live="polite" aria-label="Resultado del cálculo"></div>
+
+        </section>
+
+        <!-- ── Right Column ── -->
+        <div class="right-col">
+
+          <!-- Canvas Visualization -->
+          <section class="vis-card glass-card" aria-label="Visualización de la fuerza">
+            <div class="card-header">
+              <span class="card-icon">🎯</span>
+              <span class="card-title">Visualización</span>
+            </div>
+            <canvas id="canvas" width="460" height="200" aria-label="Diagrama animado de fuerza eléctrica"></canvas>
+          </section>
+
+          <!-- History Panel -->
+          <section class="history-card glass-card" aria-label="Historial de cálculos">
+            <div class="card-header">
+              <span class="card-icon">🕓</span>
+              <button id="history-toggle" class="toggle-btn" aria-expanded="true">▲ Historial</button>
+            </div>
+            <div id="historial" class="history-list"></div>
+          </section>
+
+          <!-- Formula Reference Card -->
+          <section class="formula-card glass-card" aria-label="Referencia de la fórmula">
+            <div class="card-header">
+              <span class="card-icon">📐</span>
+              <span class="card-title">Referencia</span>
+            </div>
+            <div class="formula-content">
+              <div class="formula-block">
+                <code class="formula-main">F = k · |q₁ · q₂| / r²</code>
+              </div>
+              <table class="formula-table" aria-label="Constantes y variables">
+                <thead>
+                  <tr><th>Símbolo</th><th>Descripción</th><th>Valor/Unidad</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>F</td><td>Fuerza eléctrica</td><td>Newton (N)</td></tr>
+                  <tr><td>k</td><td>Constante de Coulomb</td><td>8.99 × 10⁹ N·m²/C²</td></tr>
+                  <tr><td>q₁, q₂</td><td>Cargas puntuales</td><td>Coulomb (C)</td></tr>
+                  <tr><td>r</td><td>Distancia</td><td>Metro (m)</td></tr>
+                </tbody>
+              </table>
+              <ul class="formula-rules">
+                <li>🔴🔵 Cargas opuestas → <strong>Atractiva</strong></li>
+                <li>🔵🔵 Mismo signo → <strong>Repulsiva</strong></li>
+              </ul>
+            </div>
+          </section>
+
+        </div>
+      </div><!-- /.app-grid -->
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>
+          Construido con ❤️ · Ley de Coulomb (1785) ·
+          <a href="https://github.com/YaircG" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="docs/ARCHITECTURE.md" target="_blank">Arquitectura</a>
+        </p>
+        <p class="footer-version">v2.0.0 — Vanilla JS · HTML5 · CSS3</p>
+      </div>
+    </footer>
+
+  </div><!-- /.page-wrapper -->
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

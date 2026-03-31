@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcFuerza — Test Runner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0d1117;
+      color: #c9d1d9;
+      padding: 32px;
+      line-height: 1.7;
+    }
+    h1 { color: #58a6ff; margin-bottom: 4px; font-size: 1.3rem; }
+    p.subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 24px; }
+    .suite { margin-bottom: 20px; }
+    .suite-title { color: #58a6ff; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; border-bottom: 1px solid #21262d; padding-bottom: 4px; }
+    .test { display: flex; gap: 8px; align-items: baseline; font-size: 0.82rem; padding: 2px 0; }
+    .pass { color: #3fb950; }
+    .fail { color: #f85149; }
+    .badge { padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: bold; }
+    .badge.pass { background: #1a3c23; color: #3fb950; }
+    .badge.fail { background: #3c1a1a; color: #f85149; }
+    .summary {
+      margin-top: 28px;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px 20px;
+      background: #161b22;
+    }
+    .summary h2 { font-size: 1rem; margin-bottom: 10px; }
+    .stat { display: flex; gap: 32px; font-size: 0.9rem; }
+    .stat span { display: flex; flex-direction: column; }
+    .stat .n { font-size: 1.5rem; font-weight: bold; }
+    .total .n { color: #58a6ff; }
+    .passes .n { color: #3fb950; }
+    .fails .n { color: #f85149; }
+    .all-pass { color: #3fb950; margin-top: 12px; font-size: 0.9rem; }
+    .some-fail { color: #f85149; margin-top: 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>⚡ CalcFuerza Eléctrica — Test Runner</h1>
+  <p class="subtitle">Validación de funciones del módulo physics.js</p>
+  <div id="output"></div>
+
+  <script>
+  // ─── Inline physics functions (exact copy of src/physics.js logic) ──────────
+  const COULOMB_CONSTANT = 8.9875517923e9;
+  const CHARGE_UNITS = { C: 1, mC: 1e-3, '\u03bcC': 1e-6, nC: 1e-9, pC: 1e-12 };
+
+  function calculateCoulombForce(q1, q2, r) {
+    return (COULOMB_CONSTANT * Math.abs(q1 * q2)) / (r * r);
+  }
+  function getForceType(q1, q2) {
+    return (q1 * q2 < 0) ? 'Atractiva' : 'Repulsiva';
+  }
+  function convertCharge(value, fromUnit) {
+    const factor = CHARGE_UNITS[fromUnit];
+    if (factor === undefined) throw new Error(`Unidad desconocida: "${fromUnit}"`);
+    return value * factor;
+  }
+  function validateInputs(q1, q2, r) {
+    if (!Number.isFinite(q1)) throw new Error('La carga q\u2081 debe ser un n\u00famero v\u00e1lido.');
+    if (!Number.isFinite(q2)) throw new Error('La carga q\u2082 debe ser un n\u00famero v\u00e1lido.');
+    if (!Number.isFinite(r))  throw new Error('La distancia debe ser un n\u00famero v\u00e1lido.');
+    if (r <= 0)               throw new Error('La distancia debe ser mayor que cero (r > 0).');
+    if (q1 === 0 && q2 === 0) throw new Error('Al menos una de las cargas debe ser diferente de cero.');
+  }
+  function getChargeSign(c) {
+    if (c > 0) return '+'; if (c < 0) return '\u2212'; return '0';
+  }
+
+  // ─── Runner ─────────────────────────────────────────────────────────────────
+  const results = [];
+  let currentSuite = '';
+
+  function suite(name) { currentSuite = name; }
+
+  function it(label, fn) {
+    try {
+      fn();
+      results.push({ suite: currentSuite, label, pass: true });
+    } catch (err) {
+      results.push({ suite: currentSuite, label, pass: false, err: err.message });
+    }
+  }
+
+  function expect(actual) {
+    return {
+      toBeCloseTo(expected, tol = 1e-6) {
+        const rel = Math.abs(actual - expected) / (Math.abs(expected) || 1);
+        if (rel > tol) throw new Error(`Expected ≈${expected}, got ${actual}`);
+      },
+      toBe(expected) {
+        if (actual !== expected) throw new Error(`Expected "${expected}", got "${actual}"`);
+      },
+      toThrow(msg) {
+        throw new Error('Use assertThrows instead');
+      },
+    };
+  }
+
+  function assertThrows(fn, contains) {
+    try { fn(); throw new Error('Did not throw'); }
+    catch (err) {
+      if (!err.message.includes(contains)) throw new Error(`Error "${err.message}" does not include "${contains}"`);
+    }
+  }
+
+  // ─── Tests ──────────────────────────────────────────────────────────────────
+
+  suite('calculateCoulombForce');
+  it('1C, 1C at 1m → k', () => expect(calculateCoulombForce(1, 1, 1)).toBeCloseTo(COULOMB_CONSTANT));
+  it('Doubling distance → force / 4', () => {
+    const f1 = calculateCoulombForce(1e-6, 1e-6, 1);
+    const f2 = calculateCoulombForce(1e-6, 1e-6, 2);
+    expect(f1 / f2).toBeCloseTo(4);
+  });
+  it('Zero charge → zero force', () => expect(calculateCoulombForce(0, 1, 1)).toBe(0));
+  it('Magnitude: (-q,-q) === (+q,+q)', () => {
+    expect(calculateCoulombForce(-1e-6, -1e-6, 0.1)).toBeCloseTo(calculateCoulombForce(1e-6, 1e-6, 0.1));
+  });
+
+  suite('getForceType');
+  it('(+) × (−) → Atractiva', () => expect(getForceType(1, -1)).toBe('Atractiva'));
+  it('(−) × (+) → Atractiva', () => expect(getForceType(-1, 1)).toBe('Atractiva'));
+  it('(+) × (+) → Repulsiva', () => expect(getForceType(1, 1)).toBe('Repulsiva'));
+  it('(−) × (−) → Repulsiva', () => expect(getForceType(-1, -1)).toBe('Repulsiva'));
+
+  suite('convertCharge');
+  it('1 C → 1', () => expect(convertCharge(1, 'C')).toBe(1));
+  it('1 mC → 1e-3', () => expect(convertCharge(1, 'mC')).toBeCloseTo(1e-3));
+  it('1 \u03bcC → 1e-6', () => expect(convertCharge(1, '\u03bcC')).toBeCloseTo(1e-6));
+  it('1 nC → 1e-9', () => expect(convertCharge(1, 'nC')).toBeCloseTo(1e-9));
+  it('1 pC → 1e-12', () => expect(convertCharge(1, 'pC')).toBeCloseTo(1e-12));
+  it('Unknown unit throws', () => assertThrows(() => convertCharge(1, 'kC'), 'desconocida'));
+
+  suite('validateInputs');
+  it('Valid inputs do not throw', () => validateInputs(1e-6, -1e-6, 0.1));
+  it('NaN q1 throws', () => assertThrows(() => validateInputs(NaN, 1, 1), 'q\u2081'));
+  it('NaN q2 throws', () => assertThrows(() => validateInputs(1, NaN, 1), 'q\u2082'));
+  it('NaN r throws', () => assertThrows(() => validateInputs(1, 1, NaN), 'distancia'));
+  it('r = 0 throws', () => assertThrows(() => validateInputs(1, 1, 0), 'mayor que cero'));
+  it('r < 0 throws', () => assertThrows(() => validateInputs(1, 1, -1), 'mayor que cero'));
+  it('Both zero charges throws', () => assertThrows(() => validateInputs(0, 0, 1), 'diferente de cero'));
+
+  suite('getChargeSign');
+  it('Positive → "+"', () => expect(getChargeSign(1e-6)).toBe('+'));
+  it('Negative → "\u2212"', () => expect(getChargeSign(-1e-6)).toBe('\u2212'));
+  it('Zero → "0"', () => expect(getChargeSign(0)).toBe('0'));
+
+  // ─── Render ─────────────────────────────────────────────────────────────────
+  const out = document.getElementById('output');
+  const suites = [...new Set(results.map(r => r.suite))];
+  const totalPassed = results.filter(r => r.pass).length;
+  const totalFailed = results.filter(r => !r.pass).length;
+
+  suites.forEach(s => {
+    const suiteResults = results.filter(r => r.suite === s);
+    const div = document.createElement('div');
+    div.className = 'suite';
+    div.innerHTML = `<div class="suite-title">● ${s}</div>` +
+      suiteResults.map(r =>
+        `<div class="test">
+          <span class="badge ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+          <span class="${r.pass ? 'pass' : 'fail'}">${r.label}${r.err ? ` — ${r.err}` : ''}</span>
+        </div>`
+      ).join('');
+    out.appendChild(div);
+  });
+
+  const summary = document.createElement('div');
+  summary.className = 'summary';
+  summary.innerHTML = `
+    <h2>Resultado Final</h2>
+    <div class="stat">
+      <span class="total"><span class="n">${results.length}</span><span>Total</span></span>
+      <span class="passes"><span class="n">${totalPassed}</span><span>Pasaron ✅</span></span>
+      <span class="fails"><span class="n">${totalFailed}</span><span>Fallaron ❌</span></span>
+    </div>
+    ${totalFailed === 0
+      ? '<p class="all-pass">🎉 ¡Todos los tests pasaron correctamente!</p>'
+      : `<p class="some-fail">⚠️ ${totalFailed} test(s) fallaron. Revisa los errores arriba.</p>`
+    }
+  `;
+  out.appendChild(summary);
+
+  document.title = `Tests: ${totalPassed}/${results.length} ✅`;
+  </script>
+</body>
+</html>
